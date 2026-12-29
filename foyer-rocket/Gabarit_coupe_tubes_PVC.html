@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Gabarit de coupe de tubes PVC – foyer rocket</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 0; color: #222; background: #f4f4f2; }
+  header { background: #2d5a27; color: #fff; padding: 10px 20px; }
+  header h1 { font-size: 18px; margin: 0; }
+  main { display: flex; gap: 20px; padding: 20px; flex-wrap: wrap; }
+  .panneau { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 16px; }
+  #reglages { width: 300px; }
+  #reglages label { display: block; font-weight: 600; margin: 14px 0 4px; }
+  #reglages select, #reglages input[type=range] { width: 100%; font-size: 15px; }
+  #reglages input[type=number] { width: 90px; font-size: 16px; padding: 3px; }
+  .valeur { font-size: 22px; font-weight: 700; color: #2d5a27; }
+  .note { font-size: 13px; color: #555; line-height: 1.4; }
+  .alerte { font-size: 13px; color: #a3260f; background: #fbeae6; padding: 6px 8px; border-radius: 4px; margin-top: 8px; }
+  .alerte:empty { display: none; }
+  button { margin-top: 14px; width: 100%; padding: 9px; font-size: 15px; cursor: pointer;
+           background: #2d5a27; color: #fff; border: 0; border-radius: 4px; }
+  button.second { background: #fff; color: #2d5a27; border: 1px solid #2d5a27; }
+  #apercu { flex: 1; min-width: 500px; }
+  #apercu h2 { font-size: 15px; margin: 0 0 8px; }
+  #schema svg { display: block; height: 320px; max-width: 100%; margin: 0 auto; background: #fff; }
+  #gabaritEcran svg { width: 100%; height: auto; background: #fff; margin-bottom: 4px; }
+  #tableau { display: flex; gap: 20px; }
+  table { border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  td, th { border: 1px solid #ccc; padding: 2px 7px; text-align: right; }
+  th { background: #eef3ec; }
+  #pages { display: none; }
+  @media print {
+    body { background: #fff; }
+    header, main { display: none; }
+    #pages { display: block; }
+    .page { position: relative; page-break-after: always; overflow: hidden; }
+    .page:last-child { page-break-after: auto; }
+    .page svg { position: absolute; left: 10mm; top: 10mm; }
+  }
+</style>
+<style id="stylePage"></style>
+</head>
+<body>
+<header><h1>Gabarit de coupe de tubes PVC (coffrage du foyer rocket)</h1></header>
+<main>
+  <div id="reglages" class="panneau">
+    <label for="mode">Assemblage</label>
+    <select id="mode">
+      <option value="onglet">Coude en onglet (les deux tubes coupés)</option>
+      <option value="piquage">Piquage en T ou en Y (tube 2 coupé, tube 1 percé)</option>
+    </select>
+    <div class="note" id="modeNote"></div>
+    <div class="alerte" id="alerte"></div>
+
+    <label for="d1" id="labelD1">Tube 1 (principal) : Ø extérieur en mm</label>
+    <input type="number" id="d1" min="100" max="600" step="1" value="125" list="dpvc">
+    <div id="blocD2">
+      <label for="d2">Tube 2 (incliné) : Ø extérieur en mm</label>
+      <input type="number" id="d2" min="100" max="600" step="1" value="125" list="dpvc">
+    </div>
+    <datalist id="dpvc"><option value="100"><option value="110"><option value="125"><option value="140"><option value="160"><option value="200"><option value="250"><option value="315"><option value="355"><option value="400"><option value="450"><option value="500"></datalist>
+    <div class="note">Au millimètre, de 100 à 600 mm. Mesurer le diamètre extérieur du tube au pied à coulisse
+      (normalisés PVC : 100, 110, 125, 140, 160, 200, 250, 315, 355, 400, 450, 500).</div>
+
+    <label for="angle">Angle entre les axes : <span class="valeur" id="angleVal"></span></label>
+    <input type="range" id="angle" min="30" max="90" step="5" value="90">
+    <div class="note">90° = rocket classique en L ou en J ; 45° = alimentation inclinée.</div>
+
+    <label for="format">Format du papier</label>
+    <select id="format">
+      <option value="auto">Conseillé (le moins de feuilles)</option>
+      <option value="A4">A4</option>
+      <option value="A3">A3</option>
+    </select>
+    <div class="note" id="miseEnPage"></div>
+
+    <button onclick="window.print()" id="btnImprimer">Imprimer</button>
+    <button class="second" onclick="telechargerSVG()">Télécharger en SVG (taille réelle)</button>
+
+    <p class="note"><b>À l'impression :</b> échelle 100 %, sans « ajuster à la page ». Contrôler la barre de 100 mm
+      sur chaque feuille. Dans la fenêtre d'impression, choisir le même format de papier que ci-dessus. Découper les
+      feuilles sur le cadre, les abouter dans l'ordre (A1, A2…) et scotcher.</p>
+    <p class="note"><b>Utilisation :</b> découper le papier le long de la courbe, l'enrouler sur le tube, bord droit
+      perpendiculaire à l'axe et repère 0° sur une génératrice tracée au préalable. Tracer le long de la courbe,
+      scier à la scie à guichet, finir à la râpe.</p>
+  </div>
+
+  <div id="apercu" class="panneau">
+    <h2>Montage</h2>
+    <div id="schema"></div>
+    <h2 style="margin-top:14px">Gabarit(s) développé(s) (aperçu, l'impression est à l'échelle 1)</h2>
+    <div id="gabaritEcran"></div>
+    <div id="resume" class="note" style="margin-top:6px"></div>
+    <h2 style="margin-top:14px">Cotes pour tracer sans imprimer</h2>
+    <div class="note">s = distance le long du tour depuis le raccord du papier ; h = hauteur de la courbe (ou du point du trou) au-dessus du bord droit du bas (bande de <span id="bandeVal"></span> mm comprise).</div>
+    <div id="tableau"></div>
+  </div>
+</main>
+<div id="pages"></div>
+
+<script>
+const BANDE = 40;          // bande droite sous la courbe (mm), pour tenir le papier sur le tube
+const RECOUVREMENT = 15;   // languette de collage au bout du gabarit (mm)
+const MARGE = 10;          // marge autour de la zone imprimée (mm)
+const FORMATS = { A4: [297, 210], A3: [420, 297] }; // paysage, en mm
+
+// Languette raccourcie (5 mm au moins) quand elle seule ferait déborder le tour sur une feuille de plus.
+const tabPour = (g, zl) => (g.C + RECOUVREMENT > zl && g.C + 5 <= zl) ? zl - g.C : RECOUVREMENT;
+// Feuilles nécessaires pour tous les gabarits, dans un format et une orientation donnés.
+const largeur = (g, zl) => g.trou ? g.W : g.C + tabPour(g, zl);
+// Feuilles d'un gabarit : grille de la zone imprimable, sans les feuilles vides (au-dessus de la courbe).
+// Chaque feuille : [colonne, rangée, x, y] de son coin haut gauche dans le dessin.
+function tuiles(g, zl, zh) {
+  const liste = [];
+  if (g.trou) {
+    // feuilles centrées sur le trou seul (une seule s'il y tient) ; les bords du gabarit peuvent manquer
+    const nx = Math.ceil((g.W - 2 * BANDE) / zl), ny = Math.ceil((g.H - 2 * BANDE) / zh);
+    const x0 = g.W / 2 - nx * zl / 2, y0 = g.H / 2 - ny * zh / 2;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) liste.push([i, j, x0 + i * zl, y0 + (ny - 1 - j) * zh]);
+    return liste;
+  }
+  const w = largeur(g, zl), nx = Math.ceil(w / zl), ny = Math.ceil(g.H / zh);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = i * zl, y = g.H - (j + 1) * zh;
+    let plein = false;
+    for (let s = x; !plein && s <= Math.min(x + zl, w); s += 2)
+      if (g.H - BANDE - g.L(s / g.C * 360 - 180) < y + zh) plein = true;
+    if (plein) liste.push([i, j, x, y]);
+  }
+  return liste;
+}
+// Feuilles nécessaires pour tous les gabarits, dans un format et une orientation donnés.
+function feuilles(gabs, fmt, paysage) {
+  const [a, b] = FORMATS[fmt], pl = paysage ? a : b, ph = paysage ? b : a;
+  const zl = pl - 2 * MARGE, zh = ph - 2 * MARGE;
+  const n = gabs.reduce((s, g) => s + tuiles(g, zl, zh).length, 0);
+  return { fmt, paysage, pl, ph, zl, zh, n, nom: `${fmt} ${paysage ? 'paysage' : 'portrait'}` };
+}
+// Meilleure orientation d'un format ; à égalité, paysage.
+function meilleure(gabs, fmt) {
+  const pa = feuilles(gabs, fmt, true), po = feuilles(gabs, fmt, false);
+  return po.n < pa.n ? po : pa;
+}
+const DMIN = 100, DMAX = 600;
+const rad = d => d * Math.PI / 180;
+
+function lireD(id) {
+  let d = Math.round(+document.getElementById(id).value);
+  if (!(d >= DMIN)) d = DMIN;
+  if (d > DMAX) d = DMAX;
+  return d;
+}
+
+// Un gabarit = un tube à découper. L(th) = longueur restante du tube au-dessus du bord droit,
+// th en degrés autour du tube : 0 au milieu du gabarit, ±180 au raccord du papier.
+function gabarit(nom, D, L, note0) {
+  let hmax = 0;
+  for (let k = -1800; k <= 1800; k++) hmax = Math.max(hmax, L(k / 10));
+  const C = Math.PI * D, lignes = [];
+  for (let k = -180; k <= 180; k += 15) lignes.push([`${k}°`, (k + 180) / 360 * C, BANDE + L(k)]);
+  return { nom, D, R: D / 2, C, L, hmax, note0, lignes, W: C + RECOUVREMENT, H: BANDE + hmax + 10 };
+}
+
+// Gabarit du trou dans le tube 1 (piquage) : feuille posée sur le tube 1 autour du trou (pas tout le tour),
+// trou = courbe de rencontre développée.
+// pt(th) donne, pour l'angle th autour du tube 2, la position [s, x] sur le tube 1 :
+// s le long du tour (0 = dessus du tube 1, côté tube 2), x le long de l'axe (0 = croisement des axes).
+function gabaritTrou(D1, pt) {
+  const pts = [];
+  for (let k = -360; k <= 360; k++) pts.push(pt(k / 2));
+  const xs = pts.map(q => q[1]), xmin = Math.min(...xs), xmax = Math.max(...xs);
+  const ss = pts.map(q => q[0]), s0 = Math.min(...ss) - BANDE, C = Math.PI * D1;
+  const lignes = [];
+  for (let k = -180; k <= 180; k += 15) {
+    const [s, x] = pt(k);
+    lignes.push([`${k}°`, s - s0, BANDE + x - xmin]);
+  }
+  return { nom: 'Tube 1', trou: true, D: D1, R: D1 / 2, C, pts, xmin, xmax, s0, hmax: xmax - xmin, lignes,
+    W: Math.max(...ss) + BANDE - s0, H: 2 * BANDE + xmax - xmin };
+}
+
+function params() {
+  const a = +document.getElementById('angle').value, mode = document.getElementById('mode').value;
+  // onglet : les deux tubes ont forcément le même diamètre
+  const D1 = lireD('d1'), D2 = mode === 'onglet' ? D1 : lireD('d2');
+  const R1 = D1 / 2, R2 = D2 / 2, A = rad(a);
+  const p = { D1, D2, R1, R2, a, mode, alerte: '', gabarits: [] };
+  if (mode === 'onglet') {
+    // plan de coupe bissecteur : chaque tube coupé incliné de a/2 ; même gabarit pour les deux tubes
+    p.gabarits.push(gabarit('Tubes 1 et 2', D1, th => R1 * Math.tan(A / 2) * (1 + Math.cos(rad(th))),
+      'côté extérieur du coude (le plus long)'));
+  } else {
+    if (R2 > R1) {
+      p.alerte = 'Le tube 2 (incliné) ne peut pas être plus gros que le tube 1 sur lequel il se pose : inverser les diamètres.';
+    } else {
+      // tube 2 de rayon r posé sur tube 1 de rayon R, axes concourants à l'angle a
+      const t = th => (Math.sqrt(R1 * R1 - (R2 * Math.sin(rad(th))) ** 2) - R2 * Math.cos(rad(th)) * Math.cos(A)) / Math.sin(A);
+      let tmax = 0;
+      for (let k = -1800; k <= 1800; k++) tmax = Math.max(tmax, t(k / 10));
+      // point de rencontre vu sur le tube 1 : x le long de son axe, s = R1 × angle autour de son axe
+      p.gabarits.push(gabaritTrou(D1, th => {
+        const c = Math.cos(rad(th)), x = t(th) * Math.cos(A) - R2 * c * Math.sin(A);
+        const z = t(th) * Math.sin(A) + R2 * c * Math.cos(A), y = R2 * Math.sin(rad(th));
+        return [R1 * Math.atan2(y, z), x];
+      }));
+      p.gabarits.push(gabarit('Tube 2', D2, th => tmax - t(th),
+        "côté de l'angle obtus ; raccord du papier côté de l'angle aigu"));
+    }
+  }
+  return p;
+}
+
+// Dessin d'un gabarit en mm, origine en haut à gauche, y vers le bas ; bord droit en bas (y = H).
+function dessinGabarit(g, p) {
+  if (g.trou) return dessinTrou(g, p);
+  const y0 = g.H, pts = [];
+  for (let s = 0; s <= g.W + 0.001; s += 1) pts.push([s, y0 - BANDE - g.L((s / g.C) * 360 - 180)]);
+  let svg = `<path d="M0,${y0} ` + pts.map(q => `L${q[0].toFixed(2)},${q[1].toFixed(2)}`).join(' ') +
+    ` L${g.W.toFixed(2)},${y0} Z" fill="#f3f7f1" stroke="#000" stroke-width="0.5"/>`;
+  // languette de recouvrement (sous la courbe, après le tour complet)
+  const lang = pts.filter(q => q[0] >= g.C);
+  svg += `<path d="M${g.C.toFixed(2)},${y0} ` + lang.map(q => `L${q[0].toFixed(2)},${q[1].toFixed(2)}`).join(' ') +
+    ` L${g.W.toFixed(2)},${y0} Z" fill="url(#hach)"/>`;
+  svg += `<line x1="${g.C.toFixed(2)}" y1="${y0}" x2="${g.C.toFixed(2)}" y2="${(y0 - BANDE - g.L(180)).toFixed(2)}" stroke="#000" stroke-width="0.3" stroke-dasharray="3,2"/>`;
+  svg += `<text x="${(g.C + 5).toFixed(2)}" y="${(y0 - 4).toFixed(2)}" font-size="3" transform="rotate(-90 ${(g.C + 5).toFixed(2)} ${(y0 - 4).toFixed(2)})">coller sous le début</text>`;
+  // repères tous les 30°
+  for (let k = -180; k <= 180; k += 30) {
+    const s = (k + 180) / 360 * g.C, h = g.L(k), y = y0 - BANDE - h;
+    svg += `<line x1="${s.toFixed(2)}" y1="${y0}" x2="${s.toFixed(2)}" y2="${y.toFixed(2)}" stroke="#2d5a27" stroke-width="${k === 0 ? 0.5 : 0.25}" ${k === 0 ? '' : 'stroke-dasharray="2,1.5"'}/>`;
+    svg += `<text x="${(s + 1).toFixed(2)}" y="${(y0 - 3).toFixed(2)}" font-size="3.5" fill="#2d5a27">${k}°</text>`;
+    svg += `<text x="${(s + 1).toFixed(2)}" y="${(y0 - 8).toFixed(2)}" font-size="3" fill="#555">h ${(h + BANDE).toFixed(0)}</text>`;
+  }
+  const titre = `${g.nom} · Ø ${g.D} mm · ${p.a}° · ${p.mode === 'onglet' ? 'coude en onglet' : `piquage sur tube 1 Ø ${p.D1} mm`} · tour ${g.C.toFixed(1)} mm`;
+  svg += `<text x="3" y="${(y0 - BANDE + 6).toFixed(2)}" font-size="4">${titre}</text>`;
+  svg += `<text x="3" y="${(y0 - BANDE + 12).toFixed(2)}" font-size="3.5">Bord droit (en bas) perpendiculaire à l'axe · repère 0° = ${g.note0}</text>`;
+  return svg;
+}
+
+// Feuille posée sur le tube 1 autour du trou, sur le dessus du tube (côté tube 2).
+function dessinTrou(g, p) {
+  const X = s => s - g.s0, Y = x => g.H - BANDE - (x - g.xmin), f = v => v.toFixed(2);
+  let svg = `<rect x="0" y="0" width="${f(g.W)}" height="${f(g.H)}" fill="#f3f7f1" stroke="#000" stroke-width="0.5"/>`;
+  svg += `<path d="M${g.pts.map(q => `${f(X(q[0]))},${f(Y(q[1]))}`).join(' L')} Z" fill="#fff" stroke="#000" stroke-width="0.5"/>`;
+  svg += `<text x="${f(X(0) - 9)}" y="${f(Y((g.xmin + g.xmax) / 2) + 1.5)}" font-size="4">à découper</text>`;
+  // repère 0° (dessus du tube 1) et croisement des axes
+  svg += `<line x1="${f(X(0))}" y1="0" x2="${f(X(0))}" y2="${f(g.H)}" stroke="#2d5a27" stroke-width="0.4"/>`;
+  svg += `<line x1="0" y1="${f(Y(0))}" x2="${f(g.W)}" y2="${f(Y(0))}" stroke="#c0392b" stroke-width="0.3" stroke-dasharray="3,2"/>`;
+  svg += `<text x="3" y="${f(Y(0) - 1.5)}" font-size="3" fill="#c0392b">croisement des axes des deux tubes</text>`;
+  // graduations tous les 30° autour du tube 1, sur la largeur de la feuille
+  for (let k = -180; k <= 180; k += 30) {
+    const s = X(g.R * rad(k));
+    if (s < 0 || s > g.W) continue;
+    svg += `<line x1="${f(s)}" y1="${f(g.H)}" x2="${f(s)}" y2="${f(g.H - 5)}" stroke="#2d5a27" stroke-width="0.3"/>`;
+    svg += `<text x="${f(s + 1)}" y="${f(g.H - 2)}" font-size="3.5" fill="#2d5a27">${k}°</text>`;
+  }
+  svg += `<text x="${f(X(0) + 2)}" y="6" font-size="3.5">↑ côté vers lequel penche le tube 2 (angle aigu)</text>`;
+  svg += `<text x="3" y="${f(BANDE / 2)}" font-size="4">Tube 1 · Ø ${g.D} mm · trou du piquage du tube 2 Ø ${p.D2} mm à ${p.a}° · tour ${g.C.toFixed(1)} mm</text>`;
+  svg += `<text x="3" y="${f(BANDE / 2 + 6)}" font-size="3.5">Trait vert sur la génératrice du dessus du tube 1 (face au tube 2) · tireté rouge au croisement des axes</text>`;
+  return svg;
+}
+
+const DEFS = `<defs><pattern id="hach" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#999" stroke-width="0.4"/></pattern></defs>`;
+
+// Schéma de côté du montage, à l'échelle entre les deux tubes
+function schema(p) {
+  const k = 30 / Math.max(p.R1, p.R2), R1 = p.R1 * k, R2 = p.R2 * k, L = 120, a = rad(p.a);
+  // repère de calcul : x le long de l'axe du tube 1 ; à l'écran, l'axe du tube 1 est vertical (x vers le bas),
+  // de sorte que le tube 2 et l'angle partent vers le haut.
+  // Les points sont relevés pour ajuster le cadre au dessin.
+  const bx = [], by = [];
+  const ecran = (x, y) => { bx.push(-y); by.push(x); return [-y, x]; };
+  const pt = (x, y) => ecran(x, y).map(v => v.toFixed(1)).join(',');
+  const txt = (x, y, texte, taille, coul) => {
+    const [X, Y] = ecran(x, y), w = 0.32 * taille * texte.length;
+    bx.push(X - w, X + w); by.push(Y - taille, Y + 4);
+    return `<text x="${X.toFixed(1)}" y="${(Y + taille * 0.35).toFixed(1)}" font-size="${taille}" text-anchor="middle" fill="${coul || '#222'}">${texte}</text>`;
+  };
+  let g = '', leg = '';
+  if (p.mode === 'onglet') {
+    const d1 = [1, 0], d2 = [-Math.cos(a), Math.sin(a)], b = [d1[0] + d2[0], d1[1] + d2[1]];
+    const tube = (d, R) => {
+      const n = [-d[1], d[0]], P = [];
+      for (const c of [-R, R]) {
+        // point s*d + c*n situé sur la droite de coupe λb
+        const s = -c * (n[0] * b[1] - n[1] * b[0]) / (d[0] * b[1] - d[1] * b[0]);
+        P.push([s * d[0] + c * n[0], s * d[1] + c * n[1]]);
+      }
+      return [P[0], [L * d[0] - R * n[0], L * d[1] - R * n[1]], [L * d[0] + R * n[0], L * d[1] + R * n[1]], P[1]];
+    };
+    g += `<polygon points="${tube(d1, R1).map(q => pt(...q)).join(' ')}" fill="#dfe9dc" stroke="#2d5a27" stroke-width="1.5"/>`;
+    g += `<polygon points="${tube(d2, R2).map(q => pt(...q)).join(' ')}" fill="#dfe9dc" stroke="#2d5a27" stroke-width="1.5"/>`;
+    const kb = 1.6 * Math.max(R1, R2) / Math.hypot(...b);
+    g += `<polyline points="${pt(-kb * b[0], -kb * b[1])} ${pt(kb * b[0], kb * b[1])}" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+    g += `<polyline points="${pt(0, 0)} ${pt(-80 * d2[0], -80 * d2[1])}" stroke="#888" stroke-dasharray="3,3"/>`;
+    const r = 55;
+    g += `<path d="M${pt(r, 0)} A${r},${r} 0 0,0 ${pt(-r * d2[0], -r * d2[1])}" fill="none" stroke="#c0392b" stroke-width="1.2"/>`;
+    g += txt(70 * Math.cos(-a / 2), 70 * Math.sin(-a / 2), `${p.a}°`, 14, '#c0392b');
+    g += txt(L + 12, 0, 'tube 1', 12);
+    g += txt((L + 22 + R2) * d2[0], (L + 22 + R2) * d2[1], 'tube 2', 12);
+    leg = `Tirets rouges : plan de coupe. Chaque tube est coupé incliné de ${(p.a / 2).toFixed(1)}° par rapport à une coupe droite.`;
+  } else {
+    g += `<polygon points="${[[-L - 30, -R1], [L + 30, -R1], [L + 30, R1], [-L - 30, R1]].map(q => pt(...q)).join(' ')}" fill="#eee" stroke="#666" stroke-width="1.5"/>`;
+    if (R2 <= R1) {
+      // tube 2 vers la gauche : axe e, normale dans le plan v ; vue de côté de la courbe de rencontre
+      const e = [-Math.cos(a), Math.sin(a)], v = [Math.sin(a), Math.cos(a)], P = [];
+      for (let d = 0; d <= 180; d += 3) {
+        const th = rad(d);
+        const t = (Math.sqrt(R1 * R1 - (R2 * Math.sin(th)) ** 2) - R2 * Math.cos(th) * Math.cos(a)) / Math.sin(a);
+        P.push([t * e[0] + R2 * Math.cos(th) * v[0], t * e[1] + R2 * Math.cos(th) * v[1]]);
+      }
+      const Lb = 1.3 * L + R1 / Math.sin(a);
+      P.push([Lb * e[0] - R2 * v[0], Lb * e[1] - R2 * v[1]], [Lb * e[0] + R2 * v[0], Lb * e[1] + R2 * v[1]]);
+      g += `<polygon points="${P.map(q => pt(...q)).join(' ')}" fill="#dfe9dc" stroke="#2d5a27" stroke-width="1.5"/>`;
+      g += txt((Lb + 22 + R2) * e[0], (Lb + 22 + R2) * e[1], 'tube 2', 12);
+    }
+    g += `<polyline points="${pt(-150, 0)} ${pt(150, 0)}" stroke="#888" stroke-dasharray="3,3"/>`;
+    const r = 75;
+    g += `<path d="M${pt(-r, 0)} A${r},${r} 0 0,0 ${pt(-r * Math.cos(a), r * Math.sin(a))}" fill="none" stroke="#c0392b" stroke-width="1.2"/>`;
+    g += txt(-95 * Math.cos(a / 2), 95 * Math.sin(a / 2), `${p.a}°`, 14, '#c0392b');
+    g += txt(L + 42, 0, 'tube 1', 12);
+    leg = 'Le tube 2 (vert) est coupé en selle et se pose sur le tube 1 (gris), qui continue au-delà et est percé du trou de passage.';
+  }
+  // cadre ajusté au dessin, avec une marge
+  const m = 12, x0 = Math.min(...bx) - m, y0 = Math.min(...by) - m;
+  const vb = `${x0.toFixed(0)} ${y0.toFixed(0)} ${(Math.max(...bx) + m - x0).toFixed(0)} ${(Math.max(...by) + m - y0).toFixed(0)}`;
+  return `<svg viewBox="${vb}">${g}</svg><div class="note" style="text-align:center">${leg}</div>`;
+}
+
+function maj() {
+  const p = params();
+  document.getElementById('angleVal').textContent = p.a + '°';
+  document.getElementById('bandeVal').textContent = BANDE;
+  document.getElementById('modeNote').textContent = p.mode === 'onglet'
+    ? "Les deux tubes, de même diamètre, se rejoignent bout à bout (coin d'un L). Un seul gabarit, à reporter sur les deux tubes."
+    : "Le tube 2 (plus petit ou égal) vient se poser sur le flanc du tube 1, qui continue au-delà (T à 90°, Y en dessous).";
+  document.getElementById('blocD2').style.display = p.mode === 'onglet' ? 'none' : '';
+  document.getElementById('labelD1').textContent = p.mode === 'onglet'
+    ? 'Ø extérieur des deux tubes en mm' : 'Tube 1 (principal) : Ø extérieur en mm';
+  document.getElementById('alerte').textContent = p.alerte;
+  document.getElementById('schema').innerHTML = schema(p);
+  document.getElementById('gabaritEcran').innerHTML = p.gabarits.map(g =>
+    `<svg viewBox="-2 -2 ${(g.W + 4).toFixed(1)} ${(g.H + 4).toFixed(1)}">${DEFS}${dessinGabarit(g, p)}</svg>`).join('');
+  // mise en page : meilleure orientation de chaque format, puis format choisi ou conseillé
+  const m4 = meilleure(p.gabarits, 'A4'), m3 = meilleure(p.gabarits, 'A3');
+  const conseil = m3.n < m4.n ? m3 : m4;  // A3 seulement s'il fait gagner des feuilles
+  const choix = document.getElementById('format').value;
+  const mp = choix === 'A4' ? m4 : choix === 'A3' ? m3 : conseil;
+  const ZONE_L = mp.zl, ZONE_H = mp.zh;
+  p.gabarits.forEach(g => { g.W = largeur(g, ZONE_L); });
+  document.getElementById('miseEnPage').innerHTML = p.gabarits.length ?
+    `${m4.nom} : <b>${m4.n}</b> feuille(s) · ${m3.nom} : <b>${m3.n}</b> feuille(s).<br>Conseillé : <b>${conseil.nom}</b>.` +
+    (conseil.n > 10 ? '<br>Plus de 10 feuilles : mieux vaut télécharger le SVG et le faire imprimer sur un traceur (rouleau ou A0), à l\'échelle 1.' : '') : '';
+  document.getElementById('btnImprimer').textContent = `Imprimer en ${mp.nom} (${mp.n} feuille${mp.n > 1 ? 's' : ''})`;
+  document.getElementById('stylePage').textContent = `@media print { @page { size: ${mp.fmt} ${mp.paysage ? 'landscape' : 'portrait'}; margin: 0; }
+    .page { width: ${mp.pl}mm; height: ${mp.ph}mm; } .page svg { width: ${mp.zl}mm; height: ${mp.zh}mm; } }`;
+  let resume = '', tables = '', pages = '';
+  const lettres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  p.gabarits.forEach((g, n) => {
+    const tl = tuiles(g, ZONE_L, ZONE_H), nb = tl.length;
+    resume += g.trou
+      ? `${g.nom} : gabarit de ${g.W.toFixed(0)} × ${g.H.toFixed(0)} mm autour d'un trou de ${(g.W - 2 * BANDE).toFixed(0)} mm (le long du tour) × ${g.hmax.toFixed(0)} mm (le long de l'axe), ${nb} feuille(s) ${mp.nom}. `
+      : `${g.nom} : gabarit de ${g.W.toFixed(0)} × ${g.H.toFixed(0)} mm (tour ${g.C.toFixed(1)} mm + ${(g.W - g.C).toFixed(0)} mm de languette), écart côté court / côté long ${g.hmax.toFixed(1)} mm, ${nb} feuille(s) ${mp.nom}. `;
+    let t = `<table><tr><th colspan="3">${g.nom} (Ø ${g.D})${g.trou ? ' : contour du trou' : ''}</th></tr><tr><th>${g.trou ? 'point (angle sur tube 2)' : 'angle'}</th><th>s (mm)</th><th>h (mm)</th></tr>`;
+    for (const [lab, s, h] of g.lignes)
+      t += `<tr><td>${lab}</td><td>${s.toFixed(1)}</td><td>${h.toFixed(1)}</td></tr>`;
+    tables += t + '</table>';
+    // pages à imprimer : une fenêtre du dessin par feuille, rangée A = celle du bord droit
+    const dessin = dessinGabarit(g, p), pref = p.mode === 'onglet' ? 'T1-2' : g.trou ? 'T1' : 'T2';
+    for (const [i, j, x, y] of tl) {
+      const id = `${pref}-${lettres[j]}${i + 1}`;
+      pages += `<div class="page"><svg viewBox="${x} ${y} ${ZONE_L} ${ZONE_H}">${DEFS}${dessin}
+        <rect x="${x}" y="${y}" width="${ZONE_L}" height="${ZONE_H}" fill="none" stroke="#000" stroke-width="0.3"/>
+        <text x="${x + ZONE_L - 40}" y="${y + 8}" font-size="6" font-weight="bold">${id}</text>
+        <line x1="${x + ZONE_L - 110}" y1="${y + 14}" x2="${x + ZONE_L - 10}" y2="${y + 14}" stroke="#000" stroke-width="0.4"/>
+        <line x1="${x + ZONE_L - 110}" y1="${y + 12}" x2="${x + ZONE_L - 110}" y2="${y + 16}" stroke="#000" stroke-width="0.4"/>
+        <line x1="${x + ZONE_L - 10}" y1="${y + 12}" x2="${x + ZONE_L - 10}" y2="${y + 16}" stroke="#000" stroke-width="0.4"/>
+        <text x="${x + ZONE_L - 80}" y="${y + 20}" font-size="3.5">contrôle : 100 mm</text>
+        <text x="${x + 3}" y="${y + 6}" font-size="3.5">${g.nom} (Ø ${g.D}) · feuille ${lettres[j]}${i + 1} (${nb} feuilles, sans les vides) · échelle 1 · découper sur le cadre et abouter</text>
+      </svg></div>`;
+    }
+  });
+  document.getElementById('resume').textContent = resume + (p.gabarits.length > 1 ? `Total : ${mp.n} feuilles.` : '');
+  document.getElementById('tableau').innerHTML = tables;
+  document.getElementById('pages').innerHTML = pages;
+}
+
+function telechargerSVG() {
+  const p = params();
+  p.gabarits.forEach(g => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${g.W.toFixed(1)}mm" height="${g.H.toFixed(1)}mm" viewBox="0 0 ${g.W.toFixed(2)} ${g.H.toFixed(2)}">${DEFS}${dessinGabarit(g, p)}</svg>`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    a.download = `gabarit_D${g.D}_${p.a}deg_${p.mode}${p.mode === 'piquage' ? '_sur_D' + p.D1 : ''}.svg`;
+    a.click();
+  });
+}
+
+['d1', 'd2', 'angle', 'mode', 'format'].forEach(id => document.getElementById(id).addEventListener('input', maj));
+document.getElementById('d1').addEventListener('change', e => { e.target.value = lireD('d1'); });
+document.getElementById('d2').addEventListener('change', e => { e.target.value = lireD('d2'); });
+// réglage reçu de l'aide à la fabrication du foyer rocket : ?mode=piquage&d1=200&d2=153&angle=45
+const reglage = new URLSearchParams(location.search);
+['mode', 'd1', 'd2', 'angle'].forEach(id => { if (reglage.has(id)) document.getElementById(id).value = reglage.get(id); });
+maj();
+</script>
+</body>
+</html>
