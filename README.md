@@ -7,7 +7,7 @@ Site : https://alexgstd.github.io/Low-Tech/
 ## foyer-rocket
 
 - `index.html` : aide à la fabrication d'un foyer rocket coulé (dimensions selon le fût, 3D, coupes, dosages, étapes).
-- `Gabarit_coupe_tubes_PVC.html` : gabarits de coupe des tubes PVC du moule, à imprimer à l'échelle 1
+- `Gabarit_tube.html` : gabarit tube, pour couper les tubes du moule, à imprimer à l'échelle 1
   (imprimer à 100 %, « taille réelle », et contrôler la barre de 100 mm).
 
 Les pages fonctionnent aussi hors ligne : télécharger le dossier `foyer-rocket/` et ouvrir `index.html`

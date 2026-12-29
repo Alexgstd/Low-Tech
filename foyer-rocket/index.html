@@ -495,7 +495,7 @@ function dosage(g, V) {
 function lienGab(mode, d1, d2, angle, texte) {
   const a = Math.min(90, Math.max(30, Math.round(angle / 5) * 5));
   if (d2 < 100 || d1 < 100) return `<span class="note">(Ø < 100 : hors du gabarit, percer à la scie cloche)</span>`;
-  return `<a class="gab" target="_blank" href="Gabarit_coupe_tubes_PVC.html?mode=${mode}&d1=${Math.round(d1)}&d2=${Math.round(d2)}&angle=${a}">${texte || 'Gabarit'}</a>`;
+  return `<a class="gab" target="_blank" href="Gabarit_tube.html?mode=${mode}&d1=${Math.round(d1)}&d2=${Math.round(d2)}&angle=${a}">${texte || 'Gabarit'}</a>`;
 }
 function decoupes(g) {
   const p = g.p, Rf = g.Rf, Lriser = g.Hc - p.fond + 60, lignes = [];
@@ -525,7 +525,7 @@ function decoupes(g) {
   lignes.push(['Mousse ou carton autour du moule (démoulage)', '2 couches', '1 cm au rayon', 'fiche MB1']);
   let h = `<table><tr><th>Pièce</th><th>Ø</th><th>Longueur / position</th><th>Découpe</th></tr>` +
     lignes.map(l => `<tr><td>${l[0]}</td><td class="n">${l[1]}</td><td>${l[2]}</td><td>${l[3]}</td></tr>`).join('') + '</table>';
-  h += `<p class="note">Les boutons « Gabarit » ouvrent le gabarit de coupe PVC (même dossier) déjà réglé : à imprimer à l'échelle 1.
+  h += `<p class="note">Les boutons « Gabarit » ouvrent le gabarit tube (même dossier) déjà réglé : à imprimer à l'échelle 1.
     Selle = découpe du tube qui vient se poser sur le flanc d'un autre ; le trou dans le fût se trace avec le gabarit du trou (tube 1 = fût).</p>`;
   $('decoupe').innerHTML = h;
 }
