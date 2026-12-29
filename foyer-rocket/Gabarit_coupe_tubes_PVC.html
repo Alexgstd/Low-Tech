@@ -233,6 +233,17 @@ function dessinGabarit(g, p) {
   const titre = `${g.nom} · Ø ${g.D} mm · ${p.a}° · ${p.mode === 'onglet' ? 'coude en onglet' : `piquage sur tube 1 Ø ${p.D1} mm`} · tour ${g.C.toFixed(1)} mm`;
   svg += `<text x="3" y="${(y0 - BANDE + 6).toFixed(2)}" font-size="4">${titre}</text>`;
   svg += `<text x="3" y="${(y0 - BANDE + 12).toFixed(2)}" font-size="3.5">Bord droit (en bas) perpendiculaire à l'axe · repère 0° = ${g.note0}</text>`;
+  // sens de pose : le papier couvre la partie gardée, la courbe regarde vers le bout du tube (chute)
+  svg += `<text x="3" y="${(y0 - BANDE + 18).toFixed(2)}" font-size="3.5" font-weight="bold" fill="#c0392b">↓ Papier sur la partie du tube gardée · courbe vers le bout du tube (chute au-delà) ↑</text>`;
+  let kMin = -180;
+  for (let k = -180; k <= 180; k += 30) if (g.L(k) < g.L(kMin) - 0.01) kMin = k;
+  // texte posé juste au-dessus de la courbe sur toute sa longueur (environ 70 mm)
+  const sC = (kMin + 180) / 360 * g.C, aDroite = sC > g.C / 2;
+  const s1 = aDroite ? Math.max(0, sC - 72) : sC, s2 = aDroite ? sC : Math.min(g.C, sC + 72);
+  let hTexte = 0;
+  for (let s = s1; s <= s2; s += 1) hTexte = Math.max(hTexte, g.L((s / g.C) * 360 - 180));
+  const yC = y0 - BANDE - hTexte - 3;
+  svg += `<text x="${(aDroite ? sC - 2 : sC + 2).toFixed(2)}" y="${yC.toFixed(2)}" font-size="4" font-weight="bold" fill="#c0392b" text-anchor="${aDroite ? 'end' : 'start'}">↑ bout du tube : chute, côté coupé</text>`;
   return svg;
 }
 
